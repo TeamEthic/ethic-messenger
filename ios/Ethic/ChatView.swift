@@ -211,7 +211,7 @@ struct ChatView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     NameLine(name: store.chatName(chat), user: other, font: .subheadline.weight(.semibold))
                     Text(!typers.isEmpty ? "печатает…" : chat.isGroup ? "\(chat.members.count) участн." : lastSeenText(other))
-                        .font(.caption).foregroundStyle(!typers.isEmpty || other?.isOnline == true ? blue : muted)
+                        .font(.caption).foregroundStyle(!typers.isEmpty ? accent : other?.isOnline == true ? green : muted)
                 }
             }
         }
@@ -282,9 +282,9 @@ struct ChatView: View {
         VStack(spacing: 6) {
             if let bar = editing ?? reply {
                 HStack {
-                    Image(systemName: editing != nil ? "pencil" : "arrowshape.turn.up.left").foregroundStyle(blue)
+                    Image(systemName: editing != nil ? "pencil" : "arrowshape.turn.up.left").foregroundStyle(editing != nil ? yellow : accent)
                     VStack(alignment: .leading) {
-                        Text(editing != nil ? "Редактирование" : "Ответ: \(store.userName(bar.userId))").font(.caption.bold()).foregroundStyle(blue)
+                        Text(editing != nil ? "Редактирование" : "Ответ: \(store.userName(bar.userId))").font(.caption.bold()).foregroundStyle(editing != nil ? yellow : accent)
                         Text(bar.text.isEmpty ? kindText(bar.kind, bar.file?.name) : bar.text).font(.caption).foregroundStyle(muted).lineLimit(1)
                     }
                     Spacer()
@@ -301,7 +301,7 @@ struct ChatView: View {
                         Button("Отмена") { finishVoice(send: false) }.foregroundStyle(red)
                     }
                     .padding(.horizontal, 16).frame(height: 48).glass()
-                    round("arrow.up", bg: blue) { finishVoice(send: true) }
+                    round("arrow.up", bg: .white, fg: .black) { finishVoice(send: true) }
                 } else {
                     if editing == nil {
                         Menu {
@@ -473,9 +473,9 @@ struct Bubble: View {
                 if let f = m.forwardFrom { Text("Переслано от \(f.name)").font(.caption).foregroundStyle(sub) }
                 if let r = m.replyTo {
                     HStack(spacing: 6) {
-                        RoundedRectangle(cornerRadius: 2).fill(blue).frame(width: 3)
+                        RoundedRectangle(cornerRadius: 2).fill(accent).frame(width: 3)
                         VStack(alignment: .leading, spacing: 1) {
-                            Text(r.deleted == true ? "Сообщение удалено" : store.userName(r.userId ?? 0)).font(.caption.bold()).foregroundStyle(blue)
+                            Text(r.deleted == true ? "Сообщение удалено" : store.userName(r.userId ?? 0)).font(.caption.bold()).foregroundStyle(accent)
                             if r.deleted != true {
                                 Text((r.text ?? "").isEmpty ? kindText(r.kind, r.fileName) : r.text!).font(.caption).foregroundStyle(sub).lineLimit(1)
                             }
@@ -488,7 +488,7 @@ struct Bubble: View {
                     if f.kind == "circle", let u = API.abs(f.url) { CircleVideo(url: u) }
                     else if f.kind == "voice" { VoiceRow(m: m, f: f, mine: mine) } else { fileRow(f, fg: fg) }
                 }
-                if !m.text.isEmpty { Text(linkified(m.text, link: mine && theme == nil ? Color(red: 0.04, green: 0.34, blue: 0.82) : Color(red: 0.54, green: 0.71, blue: 1))).foregroundStyle(fg) }
+                if !m.text.isEmpty { Text(linkified(m.text, link: mine && theme == nil ? .black : .white)).foregroundStyle(fg) }
                 if !m.text.isEmpty && !m.isPending { LinkPreviewCard(text: m.text, dark: mine && theme == nil) }
                 if let t = m.transcript { Text("«\(t)»").font(.footnote.italic()).foregroundStyle(sub) }
                 ReactionsRow(m: m, dark: mine && theme == nil)
@@ -498,13 +498,13 @@ struct Bubble: View {
                     Text(timeOf(m.createdAt)).font(.caption2).foregroundStyle(sub)
                     if mine {
                         Image(systemName: m.isPending ? "clock" : m.id <= chat.othersRead ? "checkmark.circle.fill" : "checkmark")
-                            .font(.caption2).foregroundStyle(m.id <= chat.othersRead && !m.isPending ? blue : sub)
+                            .font(.caption2).foregroundStyle(m.id <= chat.othersRead && !m.isPending ? (theme == nil ? Color.black : .white) : sub)
                     }
                 }
                 .padding(.trailing, photoOnly ? 6 : 0).padding(.bottom, photoOnly ? 4 : 0)
             }
             .padding(.horizontal, photoOnly ? 3 : 12).padding(.vertical, photoOnly ? 3 : 8)
-            .background(mine ? theme?.bubble ?? Color.white : Color(white: 0.11), in: shape)
+            .background(mine ? theme?.bubble ?? Color.white : bubble, in: shape)
             if !mine { Spacer(minLength: 50) }
         }
         .padding(.top, first ? 6 : 0)
@@ -570,7 +570,7 @@ struct VoiceRow: View {
                         let f = active ? min(1, max(0, player.progress * 26 - Double(i))) : 0
                         ZStack(alignment: .leading) {
                             Rectangle().fill(fg.opacity(0.35))
-                            Rectangle().fill(blue).frame(width: 3 * f)
+                            Rectangle().fill(fg).frame(width: 3 * f)
                         }
                         .frame(width: 3, height: h)
                         .clipShape(RoundedRectangle(cornerRadius: 1.5))

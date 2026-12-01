@@ -12,7 +12,10 @@ struct EthicApp: App {
         }
         .onChange(of: phase) { _, p in
             let store = Store.shared
-            if p == .active { store.onForeground() } else if p == .background { store.foreground = false }
+            if p == .active { store.onForeground() } else if p == .background {
+                store.foreground = false
+                if Calls.shared.ui != nil { CallAudio.shared.reassert() }
+            }
         }
     }
 }

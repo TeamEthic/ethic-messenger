@@ -65,6 +65,7 @@ object CallManager {
 
     fun init(ctx: Context) {
         app = ctx.applicationContext
+        CallTelecom.ensureAccount(app)
         Repo.scope.launch {
             Repo.events.collect { ev ->
                 when (ev) {
@@ -124,9 +125,13 @@ object CallManager {
             return
         }
         state.value = CallUi(chatId, titleOf(chatId, fallbackTitle), camOn = video)
+        // Register the session as a call before connect, so backgrounding during setup does not drop the mic.
+        CallAudio.acquire(app)
+        CallTelecom.place(app, video)
+        CallService.start(app, state.value?.title ?: "Звонок", video)
         Repo.scope.launch {
             val creds = try { Api.call("/api/chats/$chatId/call", "POST", mapOf("video" to video, "room" to voiceRoom)) } catch (e: Exception) {
-                Repo.toast(e.message ?: "Ошибка"); state.value = null; return@launch
+                Repo.toast(e.message ?: "Ошибка"); abandon(); return@launch
             }
             val r = LiveKit.create(app, RoomOptions(adaptiveStream = false, dynacast = true,
                 audioTrackCaptureDefaults = LocalAudioTrackOptions(noiseSuppression = noiseSuppression, echoCancellation = true, autoGainControl = true)))
@@ -250,15 +255,25 @@ object CallManager {
             .onFailure { Repo.toast(it.message ?: "Ошибка") }
     }
 
+    /** Setup failed before anyone was told about the call: drop the system call without a call:leave. */
+    private fun abandon() {
+        state.value = null
+        CallTelecom.end()
+        CallAudio.release(app)
+        CallService.stop(app)
+    }
+
     fun leave(fromRoom: Boolean = false) {
         val cur = state.value ?: return
         state.value = null
+        CallTelecom.end()
         Sounds.stop()
         Sounds.leave()
         Repo.send(mapOf("type" to "call:leave", "chatId" to cur.chatId))
         eventsJob?.cancel()
         room?.let { r -> if (!fromRoom) r.disconnect(); r.release() }
         room = null
+        CallAudio.release(app)
         CallService.stop(app)
     }
 

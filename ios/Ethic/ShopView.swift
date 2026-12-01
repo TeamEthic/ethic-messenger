@@ -37,7 +37,7 @@ struct ShopPerson: Decodable, Identifiable {
 }
 
 /// The gifts are black: a soft light behind them keeps them visible on the dark app.
-private let giftGlow = RadialGradient(colors: [Color(white: 0.55), Color(white: 0.17)], center: .center, startRadius: 0, endRadius: 110)
+private let giftGlow = RadialGradient(colors: [Color(red: 122.0 / 255, green: 122.0 / 255, blue: 132.0 / 255), Color(red: 35.0 / 255, green: 35.0 / 255, blue: 40.0 / 255)], center: .center, startRadius: 0, endRadius: 110)
 private let endlessCoins = 999_999_999
 
 private struct CoinMark: View {

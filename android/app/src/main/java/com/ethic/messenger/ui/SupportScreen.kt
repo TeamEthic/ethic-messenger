@@ -74,7 +74,7 @@ private fun catName(c: String) = CATS.firstOrNull { it.first == c }?.second ?: "
 private fun StatusPill(t: Ticket) {
     val (text, color) = when {
         t.status == "closed" -> "Закрыто" to Muted
-        t.awaitingStaff -> "Ждёт ответа" to Blue
+        t.awaitingStaff -> "Ждёт ответа" to Color.White
         else -> "Есть ответ" to Green
     }
     Text(text, color = color, fontSize = 12.sp, fontWeight = FontWeight.Bold,

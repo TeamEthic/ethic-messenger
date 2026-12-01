@@ -7,7 +7,7 @@ import android.graphics.Matrix
 import android.net.Uri
 import android.provider.OpenableColumns
 import androidx.compose.foundation.background
-import androidx.compose.material.icons.filled.StarBorder
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -45,15 +45,16 @@ import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 
-val Blue = Color(0xFF1D9BF0)
-val Green = Color(0xFF23A55A)
-val Red = Color(0xFFED4245)
+val Green = Color(0xFF30D158)
+val Red = Color(0xFFFF453A)
+val Yellow = Color(0xFFFFD60A)
 val Bg = Color(0xFF000000)
-val Surface1 = Color(0xFF0F0F10)
-val Surface2 = Color(0xFF1A1A1C)
-val Surface3 = Color(0xFF26262A)
-val Muted = Color(0xFF9A9AA0)
-val Line = Color(0xFF2A2A2E)
+val Surface1 = Color(0xFF0B0B0E)
+val Surface2 = Color(0xFF1A1A1E)
+val Surface3 = Color(0xFF232328)
+val Muted = Color(0xFF8E8E93)
+val Line = Color(0x12FFFFFF)
+val BubbleOther = Color(0xFF1C1C20)
 
 private val scheme = darkColorScheme(
     primary = Color.White, onPrimary = Color.Black,
@@ -95,24 +96,28 @@ fun Avatar(user: User?, size: Dp, modifier: Modifier = Modifier, online: Boolean
 
 @Composable
 fun ChatAvatar(chat: Chat, size: Dp, other: User?) {
-    // «Избранное»: black and white star.
-    if (chat.isSaved) return Box(Modifier.size(size).clip(CircleShape).background(Color(0xFF1F1F22)).border(1.dp, Line, CircleShape), contentAlignment = Alignment.Center) {
-        Icon(Icons.Default.StarBorder, null, tint = Color.White, modifier = Modifier.size(size * 0.55f))
+    // «Избранное»: white seal, black star — same as the web saved avatar.
+    if (chat.isSaved) return Box(
+        Modifier.size(size).clip(CircleShape).background(Brush.linearGradient(listOf(Color.White, Color(0xFFD1D1D6)))),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(Icons.Default.Star, null, tint = Color.Black, modifier = Modifier.size(size * 0.5f))
     }
     if (!chat.isGroup) return Avatar(other, size, online = other?.online == true)
-    if (chat.avatar != null) return AsyncImage(Api.abs(chat.avatar), null, Modifier.size(size).clip(CircleShape).background(Surface3), contentScale = ContentScale.Crop)
-    Box(Modifier.size(size).clip(CircleShape).background(colorOf(chat.id)), contentAlignment = Alignment.Center) {
+    val tile = RoundedCornerShape(size * 0.32f)
+    if (chat.avatar != null) return AsyncImage(Api.abs(chat.avatar), null, Modifier.size(size).clip(tile).background(Surface3), contentScale = ContentScale.Crop)
+    Box(Modifier.size(size).clip(tile).background(colorOf(chat.id)), contentAlignment = Alignment.Center) {
         val t = chat.title.orEmpty()
         if (t.isNotBlank()) Text(initials(t), color = Color.White, fontWeight = FontWeight.Bold, fontSize = (size.value * 0.36f).sp)
         else Icon(Icons.Default.Groups, null, tint = Color.White)
     }
 }
 
-/** Blue circle with a white tick. */
+/** White seal with a black tick, matching the web verified mark. */
 @Composable
 fun Verified(size: Dp = 16.dp) {
-    Box(Modifier.size(size).clip(CircleShape).background(Blue), contentAlignment = Alignment.Center) {
-        Icon(Icons.Default.Check, null, tint = Color.White, modifier = Modifier.size(size * 0.72f))
+    Box(Modifier.size(size).clip(CircleShape).background(Color.White), contentAlignment = Alignment.Center) {
+        Icon(Icons.Default.Check, null, tint = Color.Black, modifier = Modifier.size(size * 0.72f))
     }
 }
 

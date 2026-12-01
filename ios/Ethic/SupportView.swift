@@ -25,7 +25,7 @@ private func catName(_ c: String?) -> String { cats.first { $0.0 == c }?.1 ?? "�
 private struct StatusPill: View {
     let t: Ticket
     var body: some View {
-        let (text, color): (String, Color) = t.status == "closed" ? ("Закрыто", muted) : t.awaitingStaff == true ? ("Ждёт ответа", blue) : ("Есть ответ", green)
+        let (text, color): (String, Color) = t.status == "closed" ? ("Закрыто", muted) : t.awaitingStaff == true ? ("Ждёт ответа", accent) : ("Есть ответ", green)
         Text(text).font(.caption.bold()).foregroundStyle(color).padding(.horizontal, 8).padding(.vertical, 2).background(color.opacity(0.15), in: Capsule())
     }
 }

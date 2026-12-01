@@ -119,7 +119,6 @@ import kotlinx.coroutines.launch
 import java.io.File
 
 private val BubbleMine = Color.White
-private val BubbleOther = Color(0xFF1C1C1F)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -186,7 +185,7 @@ fun ChatScreen(chatId: Long) {
                                     chat.disappear > 0 -> lastSeenText(other) + " · ⏱ исчезающие"
                                     else -> lastSeenText(other)
                                 },
-                                color = if (typers.isNotEmpty() || other?.online == true) Blue else Muted, fontSize = 13.sp, maxLines = 1,
+                                color = if (typers.isNotEmpty()) Color.White else if (other?.online == true) Green else Muted, fontSize = 13.sp, maxLines = 1,
                             )
                         }
                     }
@@ -322,10 +321,10 @@ private fun Bubble(chat: Chat, m: Message, mine: Boolean, first: Boolean, last: 
             m.forwardFrom?.let { Text("Переслано от ${it.name}", color = sub, fontSize = 12.sp, modifier = Modifier.padding(bottom = 2.dp)) }
             m.replyTo?.let { r ->
                 Row(Modifier.padding(bottom = 4.dp).clip(RoundedCornerShape(8.dp)).background(if (mine) Color(0x14000000) else Color(0x14FFFFFF)).padding(6.dp)) {
-                    Box(Modifier.width(3.dp).heightIn(min = 30.dp).background(Blue, RoundedCornerShape(2.dp)))
+                    Box(Modifier.width(3.dp).heightIn(min = 30.dp).background(Color.White, RoundedCornerShape(2.dp)))
                     Spacer(Modifier.width(6.dp))
                     Column {
-                        Text(if (r.deleted) "Сообщение удалено" else Repo.userName(r.userId ?: 0), color = Blue, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Text(if (r.deleted) "Сообщение удалено" else Repo.userName(r.userId ?: 0), color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         if (!r.deleted) Text(r.text.ifBlank { kindText(r.kind, r.fileName) }, color = sub, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
@@ -335,8 +334,8 @@ private fun Bubble(chat: Chat, m: Message, mine: Boolean, first: Boolean, last: 
                 if (f.kind == "circle") CircleVideo(m.localUri ?: Api.abs(f.url)!!)
                 else if (f.kind == "voice") VoiceContent(m, f, mine) else FileContent(ctx, m, f, mine)
             }
-            if (m.progress in 0f..0.999f && m.pending) LinearProgressIndicator(progress = { m.progress }, Modifier.fillMaxWidth().padding(top = 4.dp), color = Blue)
-            if (m.text.isNotBlank()) Text(linkify(m.text, if (mine && theme == null) Color(0xFF0B57D0) else Color(0xFF8AB4FF)), color = fg, fontSize = 16.sp,
+            if (m.progress in 0f..0.999f && m.pending) LinearProgressIndicator(progress = { m.progress }, Modifier.fillMaxWidth().padding(top = 4.dp), color = if (mine && theme == null) Color.Black else Color.White)
+            if (m.text.isNotBlank()) Text(linkify(m.text, if (mine && theme == null) Color.Black else Color.White), color = fg, fontSize = 16.sp,
                 modifier = Modifier.padding(top = if (m.image != null) 6.dp else 0.dp, start = if (m.image != null) 6.dp else 0.dp))
             if (m.text.isNotBlank() && !m.pending) LinkPreviewCard(m.text, mine && theme == null)
             m.transcript?.let { Text("«$it»", color = sub, fontSize = 13.sp, fontStyle = androidx.compose.ui.text.font.FontStyle.Italic, modifier = Modifier.padding(top = 4.dp)) }
@@ -348,7 +347,7 @@ private fun Bubble(chat: Chat, m: Message, mine: Boolean, first: Boolean, last: 
                     Spacer(Modifier.width(3.dp))
                     val (icon, tint) = when {
                         m.pending -> Icons.Default.AccessTime to sub
-                        m.id <= chat.othersRead -> Icons.Default.DoneAll to Blue
+                        m.id <= chat.othersRead -> Icons.Default.DoneAll to if (theme != null) Color.White else Color.Black
                         else -> Icons.Default.Done to sub
                     }
                     Icon(icon, null, tint = tint, modifier = Modifier.size(15.dp))
@@ -401,7 +400,7 @@ private fun VoiceContent(m: Message, f: FileRef, mine: Boolean) {
                     Box(
                         Modifier.weight(1f).heightIn(min = h.dp, max = h.dp).clip(RoundedCornerShape(2.dp))
                             .background(fg.copy(alpha = 0.35f))
-                            .drawBehind { drawRect(Blue, size = androidx.compose.ui.geometry.Size(size.width * f, size.height)) },
+                            .drawBehind { drawRect(fg, size = androidx.compose.ui.geometry.Size(size.width * f, size.height)) },
                     )
                 }
             }
@@ -589,10 +588,10 @@ private fun Composer(chat: Chat, reply: Message?, editing: Message?, onCancel: (
     Column(Modifier.background(Surface1).navigationBarsPadding().imePadding()) {
         val bar = editing ?: reply
         if (bar != null) Row(Modifier.fillMaxWidth().padding(start = 16.dp, top = 8.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(if (editing != null) Icons.Default.Edit else Icons.AutoMirrored.Filled.Reply, null, tint = Blue)
+            Icon(if (editing != null) Icons.Default.Edit else Icons.AutoMirrored.Filled.Reply, null, tint = if (editing != null) Yellow else Color.White)
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
-                Text(if (editing != null) "Редактирование" else "Ответ: ${Repo.userName(bar.userId)}", color = Blue, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                Text(if (editing != null) "Редактирование" else "Ответ: ${Repo.userName(bar.userId)}", color = if (editing != null) Yellow else Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                 Text(bar.text.ifBlank { kindText(bar.kind, bar.file?.name) }, color = Muted, maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 13.sp)
             }
             IconButton({ onCancel(); if (editing != null) text = "" }) { Icon(Icons.Default.Close, "Отмена", tint = Muted) }
@@ -606,7 +605,7 @@ private fun Composer(chat: Chat, reply: Message?, editing: Message?, onCancel: (
                     Spacer(Modifier.weight(1f))
                     TextButton({ finishVoice(false) }) { Text("Отмена", color = Red) }
                 }
-                RoundAction(Icons.AutoMirrored.Filled.Send, Blue) { finishVoice(true) }
+                RoundAction(Icons.AutoMirrored.Filled.Send, Color.White, Color.Black) { finishVoice(true) }
                 return@Row
             }
             if (editing == null) IconButton(onAttach, Modifier.padding(bottom = 4.dp)) { Icon(Icons.Default.AttachFile, "Вложение", tint = Muted) }
