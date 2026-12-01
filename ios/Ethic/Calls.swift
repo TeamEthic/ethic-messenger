@@ -80,35 +80,45 @@ final class Calls {
             if cur.chatId == chatId { ui?.minimized = false } else { store.show("Сначала завершите текущий звонок") }
             return
         }
-        ui = CallUI(chatId: chatId, title: titleOf(chatId, fallback), camOn: video)
-        Task {
-            let creds: [String: Any]
-            do { creds = try await API.call("/api/chats/\(chatId)/call", method: "POST", body: ["video": video, "room": voiceRoom]) }
-            catch { store.show(error.localizedDescription); ui = nil; return }
-            guard let url = creds["url"] as? String, let token = creds["token"] as? String else { ui = nil; return }
-            Sounds.shared.stop()
-            // Loudspeaker by default: the earpiece was too quiet for most people.
-            AudioManager.shared.isSpeakerOutputPreferred = true
-            let r = Room()
-            room = r
-            do {
-                try await r.connect(url: url, token: token, roomOptions: RoomOptions(adaptiveStream: false, dynacast: true))
-            } catch {
-                store.show("Не удалось подключиться к звонку"); leave(); return
-            }
-            guard ui?.chatId == chatId else { return }
-            store.send(["type": "call:join", "chatId": chatId])
-            ui?.connected = true
-            ui?.startedAt = Date()
-            Sounds.shared.join()
-            do { try await r.localParticipant.setMicrophone(enabled: true) } catch { store.show("Нет доступа к микрофону") }
-            if video { do { try await r.localParticipant.setCamera(enabled: true) } catch { store.show("Нет доступа к камере") } }
-            if r.remoteParticipants.isEmpty {
-                try? await Task.sleep(nanoseconds: 600_000_000)
-                if room === r, r.remoteParticipants.isEmpty { Sounds.shared.ringback() }
-            }
-            startTicker(r)
+        let title = titleOf(chatId, fallback)
+        ui = CallUI(chatId: chatId, title: title, camOn: video)
+        // CallKit must own the session before the microphone starts, or iOS drops it in the background.
+        CallAudio.shared.begin(title: title, video: video) {
+            Task { await Calls.shared.connect(chatId, video: video, voiceRoom: voiceRoom) }
         }
+    }
+
+    private func connect(_ chatId: Int64, video: Bool, voiceRoom: Bool) async {
+        guard ui?.chatId == chatId else { return }
+        let creds: [String: Any]
+        do { creds = try await API.call("/api/chats/\(chatId)/call", method: "POST", body: ["video": video, "room": voiceRoom]) }
+        catch { store.show(error.localizedDescription); abortSetup(); return }
+        guard ui?.chatId == chatId else { return }
+        guard let url = creds["url"] as? String, let token = creds["token"] as? String else { abortSetup(); return }
+        Sounds.shared.stop()
+        // Loudspeaker by default: the earpiece was too quiet for most people.
+        AudioManager.shared.isSpeakerOutputPreferred = true
+        CallAudio.shared.reassert()
+        let r = Room()
+        room = r
+        do {
+            try await r.connect(url: url, token: token, roomOptions: RoomOptions(adaptiveStream: false, dynacast: true))
+        } catch {
+            store.show("Не удалось подключиться к звонку"); leave(); return
+        }
+        guard ui?.chatId == chatId else { return }
+        store.send(["type": "call:join", "chatId": chatId])
+        ui?.connected = true
+        ui?.startedAt = Date()
+        Sounds.shared.join()
+        CallAudio.shared.reassert()
+        do { try await r.localParticipant.setMicrophone(enabled: true) } catch { store.show("Нет доступа к микрофону") }
+        if video { do { try await r.localParticipant.setCamera(enabled: true) } catch { store.show("Нет доступа к камере") } }
+        if r.remoteParticipants.isEmpty {
+            try? await Task.sleep(nanoseconds: 600_000_000)
+            if room === r, r.remoteParticipants.isEmpty { Sounds.shared.ringback() }
+        }
+        startTicker(r)
     }
 
     /// The UI is rebuilt from the room twice a second (simpler than wiring every delegate event).
@@ -160,7 +170,13 @@ final class Calls {
 
     func toggleCam() {
         guard let lp = room?.localParticipant else { return }
-        Task { do { try await lp.setCamera(enabled: !lp.isCameraEnabled()) } catch { store.show("Нет доступа к камере") }; refresh() }
+        Task {
+            do {
+                try await lp.setCamera(enabled: !lp.isCameraEnabled())
+                CallAudio.shared.setVideo(lp.isCameraEnabled())
+            } catch { store.show("Нет доступа к камере") }
+            refresh()
+        }
     }
 
     func flipCamera() {
@@ -171,6 +187,7 @@ final class Calls {
 
     func toggleSpeaker() {
         AudioManager.shared.isSpeakerOutputPreferred.toggle()
+        CallAudio.shared.applyRoute()
         refresh()
     }
 
@@ -184,9 +201,17 @@ final class Calls {
         }
     }
 
+    /// Token request failed before the room existed: end the system call without telling the server.
+    private func abortSetup() {
+        guard ui != nil else { return }
+        ui = nil
+        CallAudio.shared.end()
+    }
+
     func leave(fromRoom: Bool = false) {
         guard let cur = ui else { return }
         ui = nil
+        CallAudio.shared.end()
         ticker?.cancel()
         Sounds.shared.stop()
         Sounds.shared.leave()

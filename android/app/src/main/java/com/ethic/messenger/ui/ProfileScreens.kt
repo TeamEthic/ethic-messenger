@@ -245,7 +245,7 @@ fun EditProfileScreen() {
     Scaffold(containerColor = Bg, topBar = { SimpleTop("Профиль") }) { pad ->
         Column(Modifier.padding(pad).verticalScroll(rememberScrollState())) {
             ProfileHeader(u)
-            if (busy) androidx.compose.material3.LinearProgressIndicator(Modifier.fillMaxWidth(), color = Blue)
+            if (busy) androidx.compose.material3.LinearProgressIndicator(Modifier.fillMaxWidth(), color = Color.White)
             Section {
                 SettingsRow(Icons.Default.PersonAdd, "Сменить аватар", trailing = {}) { pickAvatar.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
                 if (u.avatar != null) { HorizontalDivider(color = Line); SettingsRow(Icons.Default.Close, "Удалить аватар", tint = Red, trailing = {}) { scope.launch { runCatching { Repo.updateMe(mapOf("avatar" to null)) } } } }
@@ -254,7 +254,7 @@ fun EditProfileScreen() {
             Row(Modifier.padding(horizontal = 16.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 swatches.forEach { c ->
                     Box(Modifier.size(32.dp).clip(CircleShape).background(Color(android.graphics.Color.parseColor(c)))
-                        .border(2.dp, if (u.banner == c) Blue else Line, CircleShape)
+                        .border(2.dp, if (u.banner == c) Color.White else Line, CircleShape)
                         .clickable { scope.launch { runCatching { Repo.updateMe(mapOf("banner" to c)) } } })
                 }
             }
@@ -316,7 +316,7 @@ fun PickerScreen(mode: PickMode, chatId: Long, channelType: Boolean = false) {
             item { SearchField(q, { q = it }, "Имя или логин") }
             items(found, key = { it.id }) { u ->
                 UserRow(u, trailing = {
-                    if (mode == PickMode.GROUP) Icon(if (u.id in picked) Icons.Default.CheckCircle else Icons.Default.RadioButtonUnchecked, null, tint = if (u.id in picked) Blue else Muted)
+                    if (mode == PickMode.GROUP) Icon(if (u.id in picked) Icons.Default.CheckCircle else Icons.Default.RadioButtonUnchecked, null, tint = if (u.id in picked) Color.White else Muted)
                 }) {
                     when (mode) {
                         PickMode.GROUP -> if (u.id in picked) picked.remove(u.id) else picked.add(u.id)

@@ -21,6 +21,7 @@ struct ChatsView: View {
             ForEach(list) { chat in
                 NavigationLink(value: Route.chat(chat.id)) { ChatRow(chat: chat) }
                     .listRowBackground(Color.black)
+                    .listRowSeparatorTint(Color.white.opacity(0.06))
                     .swipeActions {
                         Button(chat.isGroup ? "Покинуть" : "Удалить", role: .destructive) { leaving = chat }
                     }
@@ -71,15 +72,16 @@ struct ChatRow: View {
                     NameLine(name: store.chatName(chat), user: other)
                     Spacer()
                     if chat.call?.participants.isEmpty == false { Image(systemName: "phone.fill").font(.caption).foregroundStyle(green) }
-                    if let m = chat.lastMessage { Text(shortWhen(m.createdAt)).font(.caption).foregroundStyle(muted) }
+                    if let m = chat.lastMessage { Text(shortWhen(m.createdAt)).font(.caption).foregroundStyle(chat.unread > 0 ? accent : muted) }
                 }
                 HStack {
                     Text(typers.isEmpty ? lastLine : "печатает…")
-                        .font(.subheadline).foregroundStyle(typers.isEmpty ? muted : blue).lineLimit(1)
+                        .font(.subheadline).foregroundStyle(typers.isEmpty ? muted : accent).lineLimit(1)
                     Spacer()
                     if chat.unread > 0 {
-                        Text("\(chat.unread)").font(.caption.weight(.bold)).padding(.horizontal, 7).frame(minWidth: 20, minHeight: 20)
-                            .background(blue, in: Capsule())
+                        Text("\(chat.unread)").font(.caption.weight(.bold)).foregroundStyle(.black)
+                            .padding(.horizontal, 7).frame(minWidth: 22, minHeight: 22)
+                            .background(accent, in: Capsule())
                     }
                 }
             }
@@ -164,7 +166,7 @@ struct SettingsView: View {
                     NavigationLink(value: Route.devices) { Label("Устройства", systemImage: "laptopcomputer.and.iphone") }
                     Toggle(isOn: $msgSound) { Label("Звуки сообщений", systemImage: "bell.badge") }
                         .onChange(of: msgSound) { _, v in Sounds.shared.messageSounds = v }
-                        .tint(blue)
+                        .tint(accent)
                 }
                 Section {
                     if u.isStaff {
@@ -372,7 +374,7 @@ struct EditProfileView: View {
                     HStack(spacing: 8) {
                         ForEach(swatches, id: \.self) { c in
                             Circle().fill(hexColor(c) ?? .gray).frame(width: 30, height: 30)
-                                .overlay(Circle().stroke(u.banner == c ? blue : surface3, lineWidth: 2))
+                                .overlay(Circle().stroke(u.banner == c ? accent : surface3, lineWidth: 2))
                                 .onTapGesture { save(["banner": c]) }
                         }
                     }
@@ -456,7 +458,7 @@ struct PickerView: View {
                     HStack {
                         UserRow(user: u)
                         Spacer()
-                        if mode == .group || mode == .channel { Image(systemName: picked.contains(u.id) ? "checkmark.circle.fill" : "circle").foregroundStyle(picked.contains(u.id) ? blue : muted) }
+                        if mode == .group || mode == .channel { Image(systemName: picked.contains(u.id) ? "checkmark.circle.fill" : "circle").foregroundStyle(picked.contains(u.id) ? accent : muted) }
                     }
                 }
                 .foregroundStyle(.white)
