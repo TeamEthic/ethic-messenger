@@ -21,7 +21,6 @@ final class CallAudio: NSObject, CXProviderDelegate {
 
     override init() {
         let config = CXProviderConfiguration()
-        config.localizedName = "Ethic Messenger"
         config.supportsVideo = true
         config.maximumCallsPerCallGroup = 1
         config.maximumCallGroups = 1
@@ -96,7 +95,7 @@ final class CallAudio: NSObject, CXProviderDelegate {
         let session = AVAudioSession.sharedInstance()
         let mode: AVAudioSession.Mode = video ? .videoChat : .voiceChat
         var options: AVAudioSession.CategoryOptions = [.allowBluetoothA2DP]
-        #if swift(>=6.2)
+        #if compiler(>=6.2)
         options.insert(.allowBluetoothHFP)
         #else
         options.insert(.allowBluetooth)
