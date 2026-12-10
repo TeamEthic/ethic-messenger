@@ -69,7 +69,7 @@ struct ReactionsRow: View {
                         Button { store.react(m, r.emoji) } label: {
                             Text("\(r.emoji) \(r.users.count)").font(.footnote).foregroundStyle(dark && !on ? .black : .white)
                                 .padding(.horizontal, 8).padding(.vertical, 2)
-                                .background(on ? blue.opacity(0.45) : (dark ? Color.black.opacity(0.12) : Color.white.opacity(0.12)), in: Capsule())
+                                .background(on ? accent.opacity(0.22) : (dark ? Color.black.opacity(0.12) : Color.white.opacity(0.12)), in: Capsule())
                         }
                         .buttonStyle(.plain)
                     }
@@ -383,7 +383,7 @@ struct LinkPreviewCard: View {
                             AsyncImage(url: u) { $0.resizable().scaledToFill() } placeholder: { Color.clear }
                                 .frame(maxWidth: 260, maxHeight: 130).clipShape(RoundedRectangle(cornerRadius: 6))
                         }
-                        Text(p.site ?? "").font(.caption).foregroundStyle(blue)
+                        Text(p.site ?? "").font(.caption).foregroundStyle(accent)
                         Text(p.title ?? "").font(.subheadline.bold()).foregroundStyle(dark ? .black : .white).lineLimit(2)
                         if let d = p.description { Text(d).font(.caption).foregroundStyle(dark ? Color(white: 0.35) : muted).lineLimit(3) }
                     }

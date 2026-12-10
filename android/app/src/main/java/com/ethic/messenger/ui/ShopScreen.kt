@@ -109,7 +109,7 @@ data class ShopPerson(
 }
 
 /** The gifts are black: a soft light behind them keeps them visible on the dark app. */
-private val GiftGlow = Brush.radialGradient(listOf(Color(0xFF8A8A92), Color(0xFF2A2A2F)))
+private val GiftGlow = Brush.radialGradient(listOf(Color(0xFF7A7A84), Color(0xFF232328)))
 private val WhiteButton @Composable get() = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color.Black)
 private const val ENDLESS_COINS = 999_999_999
 private fun coinText(n: Int) = if (n >= ENDLESS_COINS) "∞" else "$n"

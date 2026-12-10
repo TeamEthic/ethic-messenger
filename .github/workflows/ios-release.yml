@@ -1,0 +1,56 @@
+name: iOS (без подписи)
+
+# Tag ios-v* does not match build.yml's 'v*', so Android/Windows don't rebuild.
+on:
+  workflow_dispatch:
+  push:
+    tags: ['ios-v*']
+
+permissions:
+  contents: write
+
+jobs:
+  ios:
+    name: iOS (IPA, unsigned)
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v7
+      - name: Version, Xcode and XcodeGen
+        run: |
+          VER="${GITHUB_REF_NAME#ios-v}"; [ "$GITHUB_REF_TYPE" = "tag" ] || VER="1.0.0"
+          echo "VERSION_NAME=$VER" >> "$GITHUB_ENV"
+          XC=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1); sudo xcode-select -s "$XC"; xcodebuild -version
+          curl -sSfL -o xcodegen.zip https://github.com/yonaskolb/XcodeGen/releases/download/2.46.0/xcodegen.zip
+          unzip -q xcodegen.zip -d xg && echo "$PWD/xg/xcodegen/bin" >> "$GITHUB_PATH"
+      - name: Build (unsigned)
+        working-directory: ios
+        run: |
+          xcodegen generate
+          xcodebuild -project Ethic.xcodeproj -scheme Ethic -configuration Release -sdk iphoneos \
+            -destination 'generic/platform=iOS' -derivedDataPath build \
+            MARKETING_VERSION="$VERSION_NAME" CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/Ethic.app Payload/
+          zip -qry "$GITHUB_WORKSPACE/Ethic-Messenger.ipa" Payload
+          ls -l "$GITHUB_WORKSPACE/Ethic-Messenger.ipa"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ios
+          path: Ethic-Messenger.ipa
+      - name: Release
+        if: github.ref_type == 'tag'
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: Ethic Messenger iOS ${{ env.VERSION_NAME }}
+          prerelease: true
+          files: Ethic-Messenger.ipa
+          body: |
+            ## Ethic Messenger для iPhone ${{ env.VERSION_NAME }}
+
+            Новый дизайн как на сайте (Ethic Orbit) и микрофон, который не отваливается в фоне во время звонка (CallKit).
+
+            Сборка **без подписи**. Скачайте `Ethic-Messenger.ipa` и установите через [AltStore](https://altstore.io), [Sideloadly](https://sideloadly.io) или TrollStore. С бесплатным Apple ID приложение нужно переподписывать раз в 7 дней.
+
+            Без подписи разработчика push-уведомления и часть функций CallKit могут работать ограниченно.

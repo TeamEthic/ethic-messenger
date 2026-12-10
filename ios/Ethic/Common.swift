@@ -1,13 +1,16 @@
 import SwiftUI
 import UIKit
 
-let blue = Color(red: 0.114, green: 0.608, blue: 0.941)
-let green = Color(red: 0.137, green: 0.647, blue: 0.353)
-let red = Color(red: 0.929, green: 0.259, blue: 0.271)
-let surface1 = Color(white: 0.06)
-let surface2 = Color(white: 0.11)
-let surface3 = Color(white: 0.16)
-let muted = Color(white: 0.6)
+/// Ethic Orbit tokens from the web client (`:root` in style.css). Accents are white.
+let accent = Color.white
+let green = Color(red: 48.0 / 255, green: 209.0 / 255, blue: 88.0 / 255)
+let red = Color(red: 1, green: 69.0 / 255, blue: 58.0 / 255)
+let yellow = Color(red: 1, green: 214.0 / 255, blue: 10.0 / 255)
+let surface1 = Color(red: 11.0 / 255, green: 11.0 / 255, blue: 14.0 / 255)
+let surface2 = Color(red: 26.0 / 255, green: 26.0 / 255, blue: 30.0 / 255)
+let surface3 = Color(red: 35.0 / 255, green: 35.0 / 255, blue: 40.0 / 255)
+let muted = Color(red: 142.0 / 255, green: 142.0 / 255, blue: 147.0 / 255)
+let bubble = Color(red: 28.0 / 255, green: 28.0 / 255, blue: 32.0 / 255)
 
 private func rgb(_ v: Int) -> Color {
     let r = Double((v >> 16) & 0xFF) / 255
@@ -58,12 +61,13 @@ struct ChatAvatar: View {
     var size: CGFloat = 52
     var body: some View {
         if chat.isSaved {
-            // «Избранное»: black and white star.
-            Image(systemName: "star").font(.system(size: size * 0.42, weight: .semibold)).foregroundStyle(.white)
-                .frame(width: size, height: size).background(Color(white: 0.12), in: Circle()).overlay(Circle().stroke(Color.white.opacity(0.12)))
+            // «Избранное»: white seal, black star — same as the web saved avatar.
+            Image(systemName: "star.fill").font(.system(size: size * 0.42, weight: .semibold)).foregroundStyle(.black)
+                .frame(width: size, height: size)
+                .background(LinearGradient(colors: [.white, Color(white: 0.82)], startPoint: .topLeading, endPoint: .bottomTrailing), in: Circle())
         } else if chat.isGroup, let url = API.abs(chat.avatar) {
             AsyncImage(url: url) { $0.resizable().scaledToFill() } placeholder: { surface3 }
-                .frame(width: size, height: size).clipShape(Circle())
+                .frame(width: size, height: size).clipShape(RoundedRectangle(cornerRadius: size * 0.32, style: .continuous))
         } else if chat.isGroup {
             ZStack {
                 colorOf(chat.id)
@@ -71,20 +75,20 @@ struct ChatAvatar: View {
                     Text(initials(t)).font(.system(size: size * 0.36, weight: .bold)).foregroundStyle(.white)
                 } else { Image(systemName: "person.3.fill").foregroundStyle(.white) }
             }
-            .frame(width: size, height: size).clipShape(Circle())
+            .frame(width: size, height: size).clipShape(RoundedRectangle(cornerRadius: size * 0.32, style: .continuous))
         } else {
             AvatarView(user: Store.shared.other(chat), size: size, showOnline: true)
         }
     }
 }
 
-/// Blue circle with a white tick.
+/// White seal with a black tick, matching the web verified mark.
 struct Verified: View {
     var size: CGFloat = 15
     var body: some View {
         Image(systemName: "checkmark.seal.fill")
             .symbolRenderingMode(.palette)
-            .foregroundStyle(.white, blue)
+            .foregroundStyle(.black, .white)
             .font(.system(size: size))
     }
 }

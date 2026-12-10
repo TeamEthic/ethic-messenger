@@ -142,11 +142,11 @@ fun HomeScreen() {
         bottomBar = {
             NavigationBar(containerColor = Surface1, tonalElevation = 0.dp) {
                 val colors = NavigationBarItemDefaults.colors(
-                    selectedIconColor = Color.Black, indicatorColor = Color.White,
+                    selectedIconColor = Color.White, indicatorColor = Color.White.copy(alpha = 0.12f),
                     selectedTextColor = Color.White, unselectedIconColor = Muted, unselectedTextColor = Muted,
                 )
                 NavigationBarItem(tab == 0, { tab = 0 }, {
-                    BadgedBox({ if (unread > 0) Badge(containerColor = Blue) { Text(if (unread > 99) "99+" else "$unread") } }) {
+                    BadgedBox({ if (unread > 0) Badge(containerColor = Color.White, contentColor = Color.Black) { Text(if (unread > 99) "99+" else "$unread") } }) {
                         Icon(if (tab == 0) Icons.Filled.ChatBubble else Icons.Outlined.ChatBubbleOutline, null)
                     }
                 }, label = { Text("Чаты") }, colors = colors)
@@ -262,7 +262,7 @@ private fun ChatsTab() {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 NameLine(Repo.chatName(chat), other, Modifier.weight(1f))
                                 if (chat.call?.participants?.isNotEmpty() == true) Icon(Icons.Default.Call, null, tint = Green, modifier = Modifier.size(16.dp).padding(start = 2.dp))
-                                chat.lastMessage?.let { Text(shortWhen(it.createdAt), color = Muted, fontSize = 12.sp, modifier = Modifier.padding(start = 6.dp)) }
+                                chat.lastMessage?.let { Text(shortWhen(it.createdAt), color = if (chat.unread > 0) Color.White else Muted, fontSize = 12.sp, modifier = Modifier.padding(start = 6.dp)) }
                             }
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 val last = chat.lastMessage
@@ -280,13 +280,13 @@ private fun ChatsTab() {
                                         chat.isSaved && last == null -> "Заметки и пересланное"
                                         else -> prefix + previewText(last)
                                     },
-                                    color = if (typers.isNotEmpty()) Blue else Muted, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                    color = if (typers.isNotEmpty()) Color.White else Muted, maxLines = 1, overflow = TextOverflow.Ellipsis,
                                     fontSize = 14.sp, modifier = Modifier.weight(1f),
                                 )
                                 if (chat.unread > 0) Box(
-                                    Modifier.padding(start = 6.dp).height(20.dp).background(Blue, CircleShape).padding(horizontal = 7.dp),
+                                    Modifier.padding(start = 6.dp).height(22.dp).background(Color.White, CircleShape).padding(horizontal = 7.dp),
                                     contentAlignment = Alignment.Center,
-                                ) { Text("${chat.unread}", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold) }
+                                ) { Text("${chat.unread}", color = Color.Black, fontSize = 12.sp, fontWeight = FontWeight.Bold) }
                             }
                         }
                     }
@@ -400,11 +400,11 @@ private fun SettingsTab() {
                 SettingsRow(Icons.Default.MusicNote, "Рингтон", Sounds.ringtones.firstOrNull { it.id == Sounds.ringtoneId }?.name) { ringDialog = true }
                 HorizontalDivider(color = Line)
                 SettingsRow(Icons.Default.NotificationsActive, "Звуки сообщений", trailing = {
-                    Switch(msgSound, { msgSound = it; Repo.prefs.edit().putBoolean("msgSound", it).apply() }, colors = SwitchDefaults.colors(checkedTrackColor = Blue))
+                    Switch(msgSound, { msgSound = it; Repo.prefs.edit().putBoolean("msgSound", it).apply() }, colors = SwitchDefaults.colors(checkedTrackColor = Color.White, checkedThumbColor = Color.Black, uncheckedTrackColor = Surface3, uncheckedThumbColor = Color.White))
                 })
                 HorizontalDivider(color = Line)
                 SettingsRow(Icons.Default.GraphicEq, "Шумоподавление", "Убирает фоновый шум в звонках", trailing = {
-                    Switch(noise, { noise = it; Repo.prefs.edit().putBoolean("noise", it).apply() }, colors = SwitchDefaults.colors(checkedTrackColor = Blue))
+                    Switch(noise, { noise = it; Repo.prefs.edit().putBoolean("noise", it).apply() }, colors = SwitchDefaults.colors(checkedTrackColor = Color.White, checkedThumbColor = Color.Black, uncheckedTrackColor = Surface3, uncheckedThumbColor = Color.White))
                 })
             }
             Section {

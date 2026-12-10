@@ -162,7 +162,7 @@ fun ReactionsRow(m: Message, mine: Boolean) {
             Text(
                 "${r.emoji} ${r.users.size}", fontSize = 13.sp, color = if (mine && !on) Color.Black else Color.White,
                 modifier = Modifier.clip(RoundedCornerShape(12.dp))
-                    .background(if (on) Blue.copy(alpha = 0.45f) else if (mine) Color(0x22000000) else Color(0x22FFFFFF))
+                    .background(if (on) Color.White.copy(alpha = 0.22f) else if (mine) Color(0x22000000) else Color(0x22FFFFFF))
                     .clickable { Repo.react(m, r.emoji) }.padding(horizontal = 8.dp, vertical = 2.dp),
             )
         }
@@ -352,7 +352,7 @@ fun GroupSettingsDialog(chat: Chat, onDone: () -> Unit) {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     ChatAvatar(c, 84.dp, null)
-                    if (busy) androidx.compose.material3.LinearProgressIndicator(Modifier.width(84.dp), color = Blue)
+                    if (busy) androidx.compose.material3.LinearProgressIndicator(Modifier.width(84.dp), color = Color.White)
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         OutlinedButton({ pickPhoto.launch(androidx.activity.result.PickVisualMediaRequest(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly)) }) { Text(if (c.avatar != null) "Сменить фото" else "Поставить фото") }
                         if (c.avatar != null) TextButton({ act { Repo.patchChat(c.id, mapOf("avatar" to null)) } }) { Text("Убрать", color = Red) }
@@ -522,7 +522,7 @@ fun LinkPreviewCard(text: String, mine: Boolean) {
             .background(if (mine) Color(0x14000000) else Color(0x14FFFFFF)).clickable { openUrl(ctx, card.url) }.padding(8.dp),
     ) {
         card.image?.let { AsyncImage(it, null, Modifier.fillMaxWidth().height(130.dp).clip(RoundedCornerShape(6.dp)), contentScale = ContentScale.Crop) }
-        Text(card.site, color = Blue, fontSize = 12.sp)
+        Text(card.site, color = Color.White, fontSize = 12.sp)
         Text(card.title, color = if (mine) Color.Black else Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
         card.description?.let { Text(it, color = if (mine) Color(0xFF555555) else Muted, fontSize = 13.sp, maxLines = 3, overflow = TextOverflow.Ellipsis) }
     }
